@@ -483,12 +483,10 @@ let addValueDeclaration ?(isToplevel = true) ~(loc : Location.t) ~moduleLoc
 
 let emitWarning ?(onDeadDecl = fun () -> ()) ~decl ~message name =
   let loc = decl |> declGetLoc in
-  Log_.warning ~loc ~notClosed:true ~name (fun ppf () ->
+  Log_.warning ~loc ~extra:onDeadDecl ~name (fun ppf () ->
       Format.fprintf ppf "@{<info>%s@} %s"
         (decl.path |> Path.withoutHead)
-        message);
-  onDeadDecl ();
-  if !Cli.json then EmitJson.emitClose ()
+        message)
 
 module WriteDeadAnnotations = struct
   type line = {mutable declarations : decl list; original : string}
