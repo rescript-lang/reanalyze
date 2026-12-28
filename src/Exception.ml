@@ -193,16 +193,16 @@ module Checks = struct
       let missingTxt =
         Format.asprintf "%a" (Exceptions.pp ~exnTable:None) missingAnnotations
       in
-      Log_.warning ~loc ~name:"Exception Analysis" ~notClosed:true
+      Log_.warning ~loc ~name:"Exception Analysis"
+        ~extra:(fun () ->
+          if !Common.Cli.json then
+            EmitJson.emitAnnotate ~action:"Add [@raises] annotation"
+              ~pos:(EmitJson.locToPos locFull)
+              ~text:(Format.asprintf "[@raises %s]\\n" missingTxt))
         (fun ppf () ->
           Format.fprintf ppf
             "@{<info>%s@} might raise %s and is not annotated with [@raises %s]"
-            name raisesTxt missingTxt);
-      if !Common.Cli.json then (
-        EmitJson.emitAnnotate ~action:"Add [@raises] annotation"
-          ~pos:(EmitJson.locToPos locFull)
-          ~text:(Format.asprintf "[@raises %s]\\n" missingTxt);
-        EmitJson.emitClose ()));
+            name raisesTxt missingTxt));
     if not (Exceptions.isEmpty redundantAnnotations) then
       Log_.warning ~loc ~name:"Exception Analysis" (fun ppf () ->
           let raisesDescription ppf () =
